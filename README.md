@@ -32,7 +32,8 @@ Generates official meetup attendee certificates directly from the official AWS P
 3. **Configure Environment Variables**:
    In the Vercel project settings under **Environment Variables**, add:
    - `GMAIL_USER`: `awssbg.jisu@gmail.com`
-   - `GMAIL_APP_PASSWORD`: Your 16-character Google App Password (without spaces)
+   - `GMAIL_APP_PASSWORD`: Your 16-character Google App Password (`pjsqgbdlhebprwbn`)
+   - `ADMIN_PASSWORD`: `AWSSBG@JISU26-27`
 
 4. **Deploy**:
    Click **Deploy**. Vercel will build and host your app with global serverless endpoints!

@@ -9,6 +9,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { parse } = require('csv-parse/sync');
 const { generateCertificatePDF } = require('./lib/pdf-generator');
 const { sendCertificateEmail, getEmailHTML } = require('./lib/mailer');
@@ -32,13 +33,58 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Multer in-memory storage for serverless safety
 const upload = multer({ storage: multer.memoryStorage() });
 
-// ─── Serve main page ──────────────────────────────────────────────────
+// ─── Authentication Helpers ──────────────────────────────────────────
+function getAdminPassword() {
+  return (process.env.ADMIN_PASSWORD || 'AWSSBG@JISU26-27').trim();
+}
+
+function getAuthToken(password) {
+  return crypto.createHmac('sha256', 'awssbg-portal-salt-2024')
+    .update(password)
+    .digest('hex');
+}
+
+function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim() || (req.query.token || '').trim();
+  const expectedToken = getAuthToken(getAdminPassword());
+
+  if (token && token === expectedToken) {
+    return next();
+  }
+  return res.status(401).json({ error: 'Unauthorized. Please login with admin password.' });
+}
+
+// ─── Public Routes ───────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// ─── Live PDF View inline (for iframe / quick preview) ────────────────
-app.get(['/api/preview-pdf', '/preview-pdf'], async (req, res) => {
+// Login endpoint
+app.post(['/api/login', '/login'], (req, res) => {
+  const { password } = req.body;
+  if (!password) {
+    return res.status(400).json({ error: 'Password is required.' });
+  }
+
+  const expectedPassword = getAdminPassword();
+  if (password.trim() === expectedPassword) {
+    const token = getAuthToken(expectedPassword);
+    return res.json({ success: true, token });
+  }
+
+  return res.status(401).json({ error: 'Incorrect password. Access denied.' });
+});
+
+// Auth check endpoint
+app.get(['/api/auth-check', '/auth-check'], requireAuth, (req, res) => {
+  res.json({ authenticated: true });
+});
+
+// ─── Protected Routes (Requires Admin Password) ──────────────────────
+
+// Live PDF View inline
+app.get(['/api/preview-pdf', '/preview-pdf'], requireAuth, async (req, res) => {
   try {
     const name = req.query.name || 'Sample Attendee';
     const university = req.query.university || 'JIS University';
@@ -56,8 +102,8 @@ app.get(['/api/preview-pdf', '/preview-pdf'], async (req, res) => {
   }
 });
 
-// ─── Live Email Preview HTML ──────────────────────────────────────────
-app.post(['/api/preview-email', '/preview-email'], (req, res) => {
+// Live Email Preview HTML
+app.post(['/api/preview-email', '/preview-email'], requireAuth, (req, res) => {
   try {
     const { name = 'Sample Attendee', university = 'JIS University', message = '', variant = 'purple' } = req.body;
     const html = getEmailHTML({ name, university, message, variant, logoUrl: '/aws-sbg-logo.png' });
@@ -67,8 +113,8 @@ app.post(['/api/preview-email', '/preview-email'], (req, res) => {
   }
 });
 
-// ─── Send a single certificate ─────────────────────────────────────────
-app.post(['/api/send', '/send'], async (req, res) => {
+// Send a single certificate
+app.post(['/api/send', '/send'], requireAuth, async (req, res) => {
   try {
     const { name, email, university = 'JIS University', subject, message, variant = 'purple' } = req.body;
     if (!name || !email) {
@@ -105,8 +151,8 @@ app.post(['/api/send', '/send'], async (req, res) => {
   }
 });
 
-// ─── Bulk send from CSV ────────────────────────────────────────────────
-app.post(['/api/send-bulk', '/send-bulk'], upload.single('csv'), async (req, res) => {
+// Bulk send from CSV
+app.post(['/api/send-bulk', '/send-bulk'], requireAuth, upload.single('csv'), async (req, res) => {
   try {
     if (!req.file || !req.file.buffer) {
       return res.status(400).json({ error: 'No CSV file uploaded.' });
@@ -204,13 +250,13 @@ app.post(['/api/send-bulk', '/send-bulk'], upload.single('csv'), async (req, res
   }
 });
 
-// ─── Get sent log ──────────────────────────────────────────────────────
-app.get(['/api/log', '/log'], (req, res) => {
+// Get sent log
+app.get(['/api/log', '/log'], requireAuth, (req, res) => {
   res.json(getLog());
 });
 
-// ─── Clear log ─────────────────────────────────────────────────────────
-app.post(['/api/log/clear', '/log/clear'], (req, res) => {
+// Clear log
+app.post(['/api/log/clear', '/log/clear'], requireAuth, (req, res) => {
   const logPath = path.join(__dirname, 'data', 'sent-log.json');
   try {
     fs.writeFileSync(logPath, '[]', 'utf-8');
@@ -218,8 +264,8 @@ app.post(['/api/log/clear', '/log/clear'], (req, res) => {
   res.json({ success: true });
 });
 
-// ─── Download certificate PDF ─────────────────────────────────────────
-app.post(['/api/download', '/download'], async (req, res) => {
+// Download certificate PDF
+app.post(['/api/download', '/download'], requireAuth, async (req, res) => {
   try {
     const { name, university = 'JIS University', variant = 'purple' } = req.body;
     if (!name) {
@@ -246,6 +292,7 @@ if (!process.env.VERCEL) {
     console.log(`\n  🎓 AWSSBG Certificate Sender running at:`);
     console.log(`     http://localhost:${PORT}\n`);
     console.log(`  📧 Sending from: ${process.env.GMAIL_USER || '(not configured)'}`);
-    console.log(`  🔑 App password: ${process.env.GMAIL_APP_PASSWORD ? '••••••••' : '(not set in .env)'}\n`);
+    console.log(`  🔑 App password: ${process.env.GMAIL_APP_PASSWORD ? '••••••••' : '(not set in .env)'}`);
+    console.log(`  🔒 Portal password: ${getAdminPassword()}\n`);
   });
 }

@@ -1,6 +1,142 @@
 /**
  * AWS Student Builder Groups — Certificate Sender Client Logic
+ * Includes secure token-based authentication access gate.
  */
+
+// ═══════════════════════════════════════════════════════════════
+// AUTHENTICATION & ACCESS GATE
+// ═══════════════════════════════════════════════════════════════
+
+const loginScreen = document.getElementById('loginScreen');
+const loginForm = document.getElementById('loginForm');
+const loginPasswordInput = document.getElementById('loginPassword');
+const btnTogglePassword = document.getElementById('btnTogglePassword');
+const loginError = document.getElementById('loginError');
+const appContainer = document.getElementById('appContainer');
+const btnLogout = document.getElementById('btnLogout');
+const btnLogin = document.getElementById('btnLogin');
+
+function getAuthToken() {
+  return sessionStorage.getItem('awssbg_portal_token') || '';
+}
+
+function setAuthToken(token) {
+  if (token) {
+    sessionStorage.setItem('awssbg_portal_token', token);
+  } else {
+    sessionStorage.removeItem('awssbg_portal_token');
+  }
+}
+
+// Wrapper around fetch to automatically include Authorization header
+async function authFetch(url, options = {}) {
+  const token = getAuthToken();
+  const headers = new Headers(options.headers || {});
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  options.headers = headers;
+
+  const res = await fetch(url, options);
+  if (res.status === 401) {
+    lockPortal('Session expired. Please re-enter your password.');
+    throw new Error('Unauthorized');
+  }
+  return res;
+}
+
+function unlockPortal() {
+  loginScreen?.classList.add('hidden');
+  appContainer?.classList.remove('hidden');
+  if (loginError) loginError.classList.add('hidden');
+  if (loginPasswordInput) loginPasswordInput.value = '';
+}
+
+function lockPortal(errorMsg = '') {
+  setAuthToken('');
+  appContainer?.classList.add('hidden');
+  loginScreen?.classList.remove('hidden');
+  if (errorMsg && loginError) {
+    loginError.textContent = errorMsg;
+    loginError.classList.remove('hidden');
+  }
+  loginPasswordInput?.focus();
+}
+
+// Toggle password show/hide
+btnTogglePassword?.addEventListener('click', () => {
+  if (loginPasswordInput.type === 'password') {
+    loginPasswordInput.type = 'text';
+  } else {
+    loginPasswordInput.type = 'password';
+  }
+});
+
+// Handle Login submit
+loginForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const password = loginPasswordInput?.value?.trim();
+  if (!password) return;
+
+  btnLogin.disabled = true;
+  btnLogin.innerHTML = '<span class="spinner"></span> Verifying...';
+  loginError.classList.add('hidden');
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+
+    const data = await res.json();
+    if (res.ok && data.token) {
+      setAuthToken(data.token);
+      unlockPortal();
+    } else {
+      loginError.textContent = `❌ ${data.error || 'Incorrect password.'}`;
+      loginError.classList.remove('hidden');
+    }
+  } catch (err) {
+    loginError.textContent = `❌ Connection error: ${err.message}`;
+    loginError.classList.remove('hidden');
+  } finally {
+    btnLogin.disabled = false;
+    btnLogin.innerHTML = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Unlock Portal
+    `;
+  }
+});
+
+// Logout / Lock Portal
+btnLogout?.addEventListener('click', () => {
+  lockPortal();
+});
+
+// Verify token on initial load
+async function initAuth() {
+  const token = getAuthToken();
+  if (!token) {
+    lockPortal();
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/auth-check', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      unlockPortal();
+    } else {
+      lockPortal();
+    }
+  } catch {
+    lockPortal();
+  }
+}
+
+initAuth();
 
 // ═══════════════════════════════════════════════════════════════
 // STATE & CONFIG
@@ -110,7 +246,7 @@ document.getElementById('btnPreviewEmail')?.addEventListener('click', async () =
   const name = document.getElementById('singleName')?.value.trim() || 'Attendee Name';
 
   try {
-    const res = await fetch('/api/preview-email', {
+    const res = await authFetch('/api/preview-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, university, message, variant: currentVariant }),
@@ -119,7 +255,9 @@ document.getElementById('btnPreviewEmail')?.addEventListener('click', async () =
     const html = await res.text();
     openModal('Rendered Email Preview', '', html);
   } catch (err) {
-    alert('Error generating email preview: ' + err.message);
+    if (err.message !== 'Unauthorized') {
+      alert('Error generating email preview: ' + err.message);
+    }
   }
 });
 
@@ -164,7 +302,8 @@ previewModal?.addEventListener('click', (e) => {
 // Global template preview button
 document.getElementById('btnGlobalPreviewCert')?.addEventListener('click', () => {
   const university = encodeURIComponent(getUniversity());
-  const url = `/api/preview-pdf?name=${encodeURIComponent('Sample Attendee')}&university=${university}&variant=${currentVariant}&t=${Date.now()}`;
+  const token = encodeURIComponent(getAuthToken());
+  const url = `/api/preview-pdf?name=${encodeURIComponent('Sample Attendee')}&university=${university}&variant=${currentVariant}&token=${token}&t=${Date.now()}`;
   openModal(`Official Certificate Preview (${currentVariant.toUpperCase()} Variant)`, url);
 });
 
@@ -182,7 +321,8 @@ const btnDownloadSingle = document.getElementById('btnDownloadSingle');
 btnPreviewSingle?.addEventListener('click', () => {
   const name = document.getElementById('singleName')?.value.trim() || 'Attendee Name';
   const university = encodeURIComponent(getUniversity());
-  const url = `/api/preview-pdf?name=${encodeURIComponent(name)}&university=${university}&variant=${currentVariant}&t=${Date.now()}`;
+  const token = encodeURIComponent(getAuthToken());
+  const url = `/api/preview-pdf?name=${encodeURIComponent(name)}&university=${university}&variant=${currentVariant}&token=${token}&t=${Date.now()}`;
   openModal(`Certificate Preview — ${name}`, url);
 });
 
@@ -199,7 +339,7 @@ btnDownloadSingle?.addEventListener('click', async () => {
   btnDownloadSingle.innerHTML = '<span class="spinner"></span> Generating...';
 
   try {
-    const res = await fetch('/api/download', {
+    const res = await authFetch('/api/download', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -225,7 +365,9 @@ btnDownloadSingle?.addEventListener('click', async () => {
     window.URL.revokeObjectURL(url);
     showSingleResult('success', `Downloaded Certificate for ${name}`);
   } catch (err) {
-    showSingleResult('error', err.message);
+    if (err.message !== 'Unauthorized') {
+      showSingleResult('error', err.message);
+    }
   } finally {
     btnDownloadSingle.disabled = false;
     btnDownloadSingle.innerHTML = originalText;
@@ -245,7 +387,7 @@ singleForm?.addEventListener('submit', async (e) => {
   singleResult.classList.add('hidden');
 
   try {
-    const res = await fetch('/api/send', {
+    const res = await authFetch('/api/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -266,7 +408,9 @@ singleForm?.addEventListener('submit', async (e) => {
       showSingleResult('error', `❌ ${data.error}`);
     }
   } catch (err) {
-    showSingleResult('error', `❌ Network error: ${err.message}`);
+    if (err.message !== 'Unauthorized') {
+      showSingleResult('error', `❌ Network error: ${err.message}`);
+    }
   } finally {
     btnSend.disabled = false;
     btnSend.innerHTML = `
@@ -343,7 +487,7 @@ bulkForm?.addEventListener('submit', async (e) => {
   progressTitle.textContent = 'Starting batch delivery...';
 
   try {
-    const response = await fetch('/api/send-bulk', {
+    const response = await authFetch('/api/send-bulk', {
       method: 'POST',
       body: formData,
     });
@@ -363,7 +507,7 @@ bulkForm?.addEventListener('submit', async (e) => {
 
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split('\n\n');
-      buffer = lines.pop(); // keep trailing incomplete chunk
+      buffer = lines.pop();
 
       for (const block of lines) {
         if (!block.startsWith('data: ')) continue;
@@ -382,7 +526,6 @@ bulkForm?.addEventListener('submit', async (e) => {
             return;
           }
 
-          // Update stats
           statSent.textContent = `${item.sent} sent`;
           statSkipped.textContent = `${item.skipped} skipped`;
           statFailed.textContent = `${item.failed} failed`;
@@ -391,7 +534,6 @@ bulkForm?.addEventListener('submit', async (e) => {
           progressBar.style.width = `${pct}%`;
           progressTitle.textContent = `Processing ${item.index} of ${item.total} (${pct}%)...`;
 
-          // Log entry
           const logItem = document.createElement('div');
           if (item.status === 'sent') {
             logItem.textContent = `[${item.index}/${item.total}] ✅ Sent: ${item.name} <${item.email}>`;
@@ -411,7 +553,9 @@ bulkForm?.addEventListener('submit', async (e) => {
       }
     }
   } catch (err) {
-    progressTitle.textContent = `Error: ${err.message}`;
+    if (err.message !== 'Unauthorized') {
+      progressTitle.textContent = `Error: ${err.message}`;
+    }
     btnBulkSend.disabled = false;
     btnBulkSend.innerHTML = 'Send All Certificates';
   }
@@ -427,7 +571,7 @@ const btnClearLog = document.getElementById('btnClearLog');
 
 async function loadLog() {
   try {
-    const res = await fetch('/api/log');
+    const res = await authFetch('/api/log');
     const log = await res.json();
 
     if (!log || log.length === 0) {
@@ -443,7 +587,6 @@ async function loadLog() {
     }
 
     let rowsHtml = '';
-    // Show newest first
     const reversed = [...log].reverse();
     for (const item of reversed) {
       const dateStr = item.sentAt ? new Date(item.sentAt).toLocaleString() : '—';
@@ -480,7 +623,9 @@ async function loadLog() {
       </div>
     `;
   } catch (err) {
-    logContainer.innerHTML = `<p style="color: #ff5a5f; padding: 20px;">Failed to load log: ${err.message}</p>`;
+    if (err.message !== 'Unauthorized') {
+      logContainer.innerHTML = `<p style="color: #ff5a5f; padding: 20px;">Failed to load log: ${err.message}</p>`;
+    }
   }
 }
 
@@ -498,9 +643,11 @@ btnRefreshLog?.addEventListener('click', loadLog);
 btnClearLog?.addEventListener('click', async () => {
   if (!confirm('Are you sure you want to clear the sent certificate history?')) return;
   try {
-    await fetch('/api/log/clear', { method: 'POST' });
+    await authFetch('/api/log/clear', { method: 'POST' });
     loadLog();
   } catch (err) {
-    alert('Failed to clear log: ' + err.message);
+    if (err.message !== 'Unauthorized') {
+      alert('Failed to clear log: ' + err.message);
+    }
   }
 });

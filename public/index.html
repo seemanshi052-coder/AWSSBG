@@ -16,10 +16,46 @@
   <div class="bg-glow-1"></div>
   <div class="bg-glow-2"></div>
 
-  <div class="app-container">
-    <!-- ═══════════════════════════════════════════════════════
-         HEADER & THEME SWITCHER
-         ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════════════════
+       AUTHENTICATION ACCESS GATE (PORTAL PASSWORD)
+       ═══════════════════════════════════════════════════════ -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-header">
+        <img src="/aws-sbg-logo.png" alt="AWS Student Builder Group Logo" class="login-logo">
+        <div class="brand-badge" style="margin: 0 auto 12px;">
+          <span>AWS Student Builder Group</span>
+        </div>
+        <h2>JIS University Chapter</h2>
+        <p>Meetup Attendee Certificate Dispatch Portal.<br>Enter the admin password to continue.</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group" style="text-align: left;">
+          <label for="loginPassword">Portal Admin Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="loginPassword" placeholder="••••••••••••" required autocomplete="current-password">
+            <button type="button" id="btnTogglePassword" class="password-toggle-btn" title="Toggle password visibility">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-wide" id="btnLogin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Unlock Portal
+        </button>
+
+        <div id="loginError" class="result-box error hidden" style="margin-top: 14px;"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN APPLICATION (UNLOCKED)
+       ═══════════════════════════════════════════════════════ -->
+  <div class="app-container hidden" id="appContainer">
+    <!-- Header & Theme Switcher -->
     <header class="app-header">
       <div class="header-brand">
         <div class="brand-badge">
@@ -30,14 +66,22 @@
         <p class="header-subtitle">Official Meetup Attendee Recognition • JIS University Chapter</p>
       </div>
 
-      <!-- Color variant theme switcher matching the two certificate designs -->
-      <div class="theme-switch-bar">
-        <span class="theme-switch-label">CERTIFICATE THEME:</span>
-        <button type="button" class="theme-pill-btn active" id="btnThemePurple" data-theme="purple">
-          <span class="theme-dot purple"></span> Purple (Default)
-        </button>
-        <button type="button" class="theme-pill-btn" id="btnThemeGreen" data-theme="green">
-          <span class="theme-dot green"></span> Green
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <!-- Color variant theme switcher matching the two certificate designs -->
+        <div class="theme-switch-bar">
+          <span class="theme-switch-label">CERTIFICATE THEME:</span>
+          <button type="button" class="theme-pill-btn active" id="btnThemePurple" data-theme="purple">
+            <span class="theme-dot purple"></span> Purple (Default)
+          </button>
+          <button type="button" class="theme-pill-btn" id="btnThemeGreen" data-theme="green">
+            <span class="theme-dot green"></span> Green
+          </button>
+        </div>
+
+        <!-- Lock / Logout button -->
+        <button type="button" class="btn btn-ghost" id="btnLogout" title="Lock portal / Log out" style="padding: 8px 14px; font-size: 12px; height: 38px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Lock
         </button>
       </div>
     </header>
