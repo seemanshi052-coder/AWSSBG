@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AWS Student Builder Groups — Certificate Sender</title>
-  <meta name="description" content="Official AWS Student Builder Group meetup attendee certificate generator and emailer for JIS University.">
+  <title>AWS Student Builder Group — Bulk Mailer & Certificate Dispatcher</title>
   <link rel="icon" type="image/png" href="/aws-sbg-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-theme="purple">
-  <!-- Architectural grid background matching the certificate -->
+  <!-- Subtle architectural background matching AWS certificate aesthetics -->
   <div class="bg-grid"></div>
   <div class="bg-glow-1"></div>
   <div class="bg-glow-2"></div>
@@ -27,7 +27,7 @@
           <span>AWS Student Builder Group</span>
         </div>
         <h2>JIS University Chapter</h2>
-        <p>Meetup Attendee Certificate Dispatch Portal.<br>Enter the admin password to continue.</p>
+        <p>Bulk Mailer, Code Distribution & Certificate Portal.<br>Enter the admin password to continue.</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -62,16 +62,16 @@
           <img src="/aws-sbg-logo.png" alt="AWS Student Builder Group Logo" class="header-logo-img">
           <span>AWS Student Builder Group at JIS University</span>
         </div>
-        <h1 class="header-title">Certificate Sender</h1>
-        <p class="header-subtitle">Official Meetup Attendee Recognition • JIS University Chapter</p>
+        <h1 class="header-title">Builder Operations Portal</h1>
+        <p class="header-subtitle">Bulk Mailer • One-Time Code Distribution • Official Certificates</p>
       </div>
 
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <!-- Color variant theme switcher matching the two certificate designs -->
+        <!-- Theme variant switcher -->
         <div class="theme-switch-bar">
-          <span class="theme-switch-label">CERTIFICATE THEME:</span>
+          <span class="theme-switch-label">THEME:</span>
           <button type="button" class="theme-pill-btn active" id="btnThemePurple" data-theme="purple">
-            <span class="theme-dot purple"></span> Purple (Default)
+            <span class="theme-dot purple"></span> Purple
           </button>
           <button type="button" class="theme-pill-btn" id="btnThemeGreen" data-theme="green">
             <span class="theme-dot green"></span> Green
@@ -87,216 +87,452 @@
     </header>
 
     <!-- ═══════════════════════════════════════════════════════
-         CERTIFICATE SETUP BAR
-         (Only Student Name & University Name are changed)
-         ═══════════════════════════════════════════════════════ -->
-    <section class="cert-settings-card">
-      <div class="setting-item">
-        <label for="globalUniversity">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          University Name (Certificate Subtitle)
-        </label>
-        <input type="text" id="globalUniversity" class="setting-input" value="JIS University" placeholder="e.g. JIS University">
-      </div>
-
-      <div class="setting-item">
-        <label>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/></svg>
-          Active Certificate Template
-        </label>
-        <div class="variant-picker">
-          <div class="variant-option selected" id="optPurple" data-val="purple">
-            <span class="theme-dot purple"></span> Purple Variant (Page 3)
-          </div>
-          <div class="variant-option" id="optGreen" data-val="green">
-            <span class="theme-dot green"></span> Green Variant (Page 2)
-          </div>
-        </div>
-      </div>
-
-      <div class="setting-item" style="justify-content: flex-end;">
-        <button type="button" class="btn btn-secondary" id="btnGlobalPreviewCert" style="height: 42px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          Preview Template
-        </button>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════
-         NAVIGATION TABS
+         PRIMARY NAVIGATION TABS
          ═══════════════════════════════════════════════════════ -->
     <nav class="tab-nav" id="tabNav">
-      <button class="tab-btn active" data-tab="single" id="tabSingle">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Single Attendee
+      <button class="tab-btn active" data-tab="certificates" id="tabCertificates">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        Certificates
       </button>
-      <button class="tab-btn" data-tab="bulk" id="tabBulk">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Bulk CSV Upload
+      <button class="tab-btn" data-tab="campaigns" id="tabCampaigns">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Campaigns (Bulk Mail)
       </button>
-      <button class="tab-btn" data-tab="message" id="tabMessage">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Email Message & Body
+      <button class="tab-btn" data-tab="codepools" id="tabCodePools">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        Code Pools (Vouchers)
       </button>
-      <button class="tab-btn" data-tab="log" id="tabLog">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        Sent Log
+      <button class="tab-btn" data-tab="logs" id="tabLogs">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Logs & Quotas
       </button>
     </nav>
 
     <!-- ═══════════════════════════════════════════════════════
-         TAB 1: SINGLE ATTENDEE SEND
+         SECTION 1: CERTIFICATES
          ═══════════════════════════════════════════════════════ -->
-    <section class="tab-content active" id="panelSingle">
-      <div class="card">
-        <div class="card-header">
-          <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Send Personalized Certificate
-          </h2>
-          <p>The exact official AWS certificate template is stamped with the attendee's name using Calibri font.</p>
+    <section class="tab-content active" id="panelCertificates">
+      <!-- Certificate Global Settings Bar -->
+      <div class="cert-settings-card">
+        <div class="setting-item">
+          <label for="globalUniversity">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            University Name (Certificate Subtitle)
+          </label>
+          <input type="text" id="globalUniversity" class="setting-input" value="JIS University" placeholder="e.g. JIS University">
         </div>
 
-        <form id="singleForm" class="form">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="singleName">Student Name (Attendee Name) *</label>
-              <input type="text" id="singleName" name="name" placeholder="e.g. Rahul Sen" required autocomplete="off">
+        <div class="setting-item">
+          <label>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/></svg>
+            Active Certificate Template
+          </label>
+          <div class="variant-picker">
+            <div class="variant-option selected" id="optPurple" data-val="purple">
+              <span class="theme-dot purple"></span> Purple Variant (Page 3)
             </div>
+            <div class="variant-option" id="optGreen" data-val="green">
+              <span class="theme-dot green"></span> Green Variant (Page 2)
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-item" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="btnGlobalPreviewCert" style="height: 42px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Preview Template
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub Tabs for Certificates: Single Send vs Bulk CSV -->
+      <div class="sub-tab-bar">
+        <button type="button" class="sub-tab-btn active" data-sub="certSingle" id="subTabSingle">Single Attendee Send</button>
+        <button type="button" class="sub-tab-btn" data-sub="certBulk" id="subTabBulk">Bulk Attendee CSV Send</button>
+        <button type="button" class="sub-tab-btn" data-sub="certMessage" id="subTabMessage">Email Message Body</button>
+      </div>
+
+      <!-- Single Attendee Card -->
+      <div class="sub-content active" id="subPanelCertSingle">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Send Individual Attendee Certificate
+            </h2>
+            <p>Generates high-resolution PDF certificate with exact Calibri font and emails it directly.</p>
+          </div>
+
+          <form id="singleForm" class="form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="singleName">Student Full Name *</label>
+                <input type="text" id="singleName" name="name" placeholder="e.g. Rahul Sen" required autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="singleEmail">Attendee Email Address *</label>
+                <input type="email" id="singleEmail" name="email" placeholder="e.g. rahul@example.com" required autocomplete="off">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnPreviewSingle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                View PDF
+              </button>
+              <button type="button" class="btn btn-secondary" id="btnDownloadSingle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download PDF
+              </button>
+              <button type="submit" class="btn btn-primary" id="btnSend">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Email Certificate
+              </button>
+            </div>
+          </form>
+
+          <div id="singleResult" class="result-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- Bulk CSV Card -->
+      <div class="sub-content" id="subPanelCertBulk">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Bulk Send Attendee Certificates
+            </h2>
+            <p>Upload attendee roster CSV. Required columns: <code>Name</code> and <code>Email</code>.</p>
+          </div>
+
+          <form id="bulkForm" class="form">
             <div class="form-group">
-              <label for="singleEmail">Attendee Email Address *</label>
-              <input type="email" id="singleEmail" name="email" placeholder="e.g. rahul@example.com" required autocomplete="off">
+              <div class="file-upload-area" id="fileUploadArea">
+                <input type="file" id="csvFile" name="csv" accept=".csv" required>
+                <div class="file-upload-content">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <p>Click or drag your attendee CSV roster here</p>
+                  <p class="file-upload-hint">Format: Name, Email (<a href="/sample-attendees.csv" download style="color: var(--accent); text-decoration: underline;">Download sample-attendees.csv</a>)</p>
+                </div>
+              </div>
+              <p id="fileName" class="file-name hidden"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-wide" id="btnBulkSend">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Generate & Email All Certificates
+              </button>
+            </div>
+          </form>
+
+          <!-- Bulk Progress Bar & SSE Log -->
+          <div id="bulkProgress" class="bulk-progress hidden">
+            <div class="progress-header">
+              <h3 id="progressTitle">Processing attendees...</h3>
+              <div class="progress-stats">
+                <span class="stat stat-sent" id="statSent">0 sent</span>
+                <span class="stat stat-skipped" id="statSkipped">0 skipped</span>
+                <span class="stat stat-failed" id="statFailed">0 failed</span>
+              </div>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-log" id="progressLog"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certificate Email Customizer Card -->
+      <div class="sub-content" id="subPanelCertMessage">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Customize Certificate Email Message
+            </h2>
+            <p>Customize the message text accompanying the certificate PDF attachment.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="emailSubject">Email Subject</label>
+            <input type="text" id="emailSubject" value="🎓 Your AWS Student Builder Group Meetup Attendee Certificate — Congratulations!">
+          </div>
+
+          <div class="form-group">
+            <label for="emailMessage">Email Body Message</label>
+            <textarea id="emailMessage" rows="6" placeholder="Write your custom message here..."></textarea>
+            
+            <div class="tag-chips">
+              <span class="tag-label">Insert dynamic variable:</span>
+              <button type="button" class="tag-chip" data-tag="{name}">+ {name}</button>
+              <button type="button" class="tag-chip" data-tag="{university}">+ {university}</button>
+              <button type="button" class="tag-chip" data-tag="{group}">+ {group}</button>
             </div>
           </div>
 
           <div class="form-actions">
-            <button type="button" class="btn btn-secondary" id="btnPreviewSingle">
+            <button type="button" class="btn btn-secondary" id="btnPreviewEmail">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              View PDF
+              Preview Rendered Email
             </button>
-            <button type="button" class="btn btn-secondary" id="btnDownloadSingle">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Download PDF
-            </button>
-            <button type="submit" class="btn btn-primary" id="btnSend">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              Email Certificate
+            <button type="button" class="btn btn-ghost" id="btnResetMessage">
+              Reset to Default Message
             </button>
           </div>
-        </form>
-
-        <div id="singleResult" class="result-box hidden"></div>
+        </div>
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════════
-         TAB 2: BULK CSV SEND
+         SECTION 2: CAMPAIGNS (MASS BULK MAILER)
          ═══════════════════════════════════════════════════════ -->
-    <section class="tab-content" id="panelBulk">
+    <section class="tab-content" id="panelCampaigns">
       <div class="card">
-        <div class="card-header">
-          <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Bulk Send Attendees via CSV
-          </h2>
-          <p>Upload your attendee roster CSV. Required column headers: <code>Name</code> and <code>Email</code>.</p>
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Mass Email Campaign Builder
+            </h2>
+            <p>Send event invites, workshop reminders, feedback forms, and hackathon updates with dynamic merge tags.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" id="btnNewCampaign">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New Campaign
+            </button>
+          </div>
         </div>
 
-        <form id="bulkForm" class="form">
-          <div class="form-group">
-            <div class="file-upload-area" id="fileUploadArea">
-              <input type="file" id="csvFile" name="csv" accept=".csv" required>
-              <div class="file-upload-content">
-                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                <p>Click or drag your meetup attendee CSV here</p>
-                <p class="file-upload-hint">Format: Name, Email (<a href="/sample-attendees.csv" download style="color: var(--accent); text-decoration: underline;">Download sample-attendees.csv</a>)</p>
-              </div>
+        <!-- Template Selector -->
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="campaignTemplateSelect">Choose a Starter Template:</label>
+          <select id="campaignTemplateSelect" class="setting-input">
+            <option value="">-- Select a Template --</option>
+          </select>
+        </div>
+
+        <form id="campaignForm" class="form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="campaignName">Campaign Name *</label>
+              <input type="text" id="campaignName" placeholder="e.g. Workshop Invite - October 2026" required>
             </div>
-            <p id="fileName" class="file-name hidden"></p>
+            <div class="form-group">
+              <label for="campaignReplyTo">Reply-To Address (Optional)</label>
+              <input type="email" id="campaignReplyTo" placeholder="e.g. awssbg.jisu@gmail.com">
+            </div>
           </div>
 
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-wide" id="btnBulkSend">
+          <div class="form-group">
+            <label for="campaignSubject">Email Subject *</label>
+            <input type="text" id="campaignSubject" placeholder="e.g. 🚀 Welcome to {{team}} for AWS Hackathon!" required>
+          </div>
+
+          <div class="form-group">
+            <label for="campaignBody">Email Body *</label>
+            <textarea id="campaignBody" rows="7" placeholder="Write your email body using {{tags}} like {{name}}, {{university}}, {{team}}, {{code}}..." required></textarea>
+            
+            <div class="tag-chips">
+              <span class="tag-label">Insert merge tag:</span>
+              <button type="button" class="tag-chip camp-tag" data-tag="{{name}}">+ {{name}}</button>
+              <button type="button" class="tag-chip camp-tag" data-tag="{{university}}">+ {{university}}</button>
+              <button type="button" class="tag-chip camp-tag" data-tag="{{team}}">+ {{team}}</button>
+              <button type="button" class="tag-chip camp-tag" data-tag="{{track}}">+ {{track}}</button>
+              <button type="button" class="tag-chip camp-tag" data-tag="{{code}}">+ {{code}}</button>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top: 15px;">
+            <div class="form-group">
+              <label for="campaignAttachment">Attachment Mode</label>
+              <select id="campaignAttachment" class="setting-input">
+                <option value="none">No Attachment (Standard Email)</option>
+                <option value="certificate">Attach Attendee Certificate PDF</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="campaignCodePool">Link to Code Pool (One-Time Voucher Mode)</label>
+              <select id="campaignCodePool" class="setting-input">
+                <option value="">None (Standard Email)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CSV Upload & Pre-flight check -->
+          <div class="form-group" style="margin-top: 20px;">
+            <label>Recipient Roster CSV (Required header: <code>Email</code>; all other columns become tags):</label>
+            <div class="file-upload-area" id="campaignCsvArea" style="padding: 24px;">
+              <input type="file" id="campaignCsvFile" accept=".csv">
+              <div class="file-upload-content">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <p>Click or drag CSV here to import & validate recipients</p>
+              </div>
+            </div>
+            <p id="campaignFileName" class="file-name hidden"></p>
+          </div>
+
+          <!-- Pre-flight Validation Box -->
+          <div id="campaignValidationCard" class="validation-card hidden">
+            <div class="validation-header">
+              <h3>CSV Pre-Flight Inspection</h3>
+              <div class="validation-badges">
+                <span class="badge-success" id="valValidCount">0 Valid</span>
+                <span class="badge-error" id="valErrorCount">0 Errors</span>
+              </div>
+            </div>
+            <div id="valErrorList" class="val-error-list hidden"></div>
+            
+            <div class="preview-accordion" style="margin-top: 14px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnTogglePreviews">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                View First 5 Rendered Previews
+              </button>
+              <div id="previewCardsContainer" class="preview-cards-container hidden"></div>
+            </div>
+          </div>
+
+          <!-- Safety & Execution Settings -->
+          <div class="safety-controls-bar">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkDryRun">
+              <span>Dry-Run Simulation Mode (renders everything without sending real emails)</span>
+            </label>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="form-actions" style="margin-top: 16px;">
+            <button type="button" class="btn btn-secondary" id="btnSendTestMyself">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              Send Test to Myself
+            </button>
+            <button type="submit" class="btn btn-primary" id="btnLaunchCampaign">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              Generate & Email All Certificates
+              Start Mass Dispatch
             </button>
           </div>
         </form>
 
-        <!-- Bulk Progress Bar & SSE Log -->
-        <div id="bulkProgress" class="bulk-progress hidden">
+        <!-- Live Mass Dispatch Execution Progress -->
+        <div id="campaignProgressBox" class="bulk-progress hidden" style="margin-top: 24px;">
           <div class="progress-header">
-            <h3 id="progressTitle">Processing attendees...</h3>
+            <h3 id="campProgressTitle">Dispatching mass campaign...</h3>
             <div class="progress-stats">
-              <span class="stat stat-sent" id="statSent">0 sent</span>
-              <span class="stat stat-skipped" id="statSkipped">0 skipped</span>
-              <span class="stat stat-failed" id="statFailed">0 failed</span>
+              <span class="stat stat-sent" id="campStatSent">0 sent</span>
+              <span class="stat stat-failed" id="campStatFailed">0 failed</span>
+              <span class="stat stat-skipped" id="campStatRemaining">0 remaining</span>
             </div>
           </div>
           <div class="progress-bar-container">
-            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            <div class="progress-bar" id="campProgressBar" style="width: 0%"></div>
           </div>
-          <div class="progress-log" id="progressLog"></div>
+          <div class="progress-controls" style="display: flex; gap: 8px; margin: 12px 0;">
+            <button type="button" class="btn btn-sm btn-secondary" id="btnExportCampLog">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV Send Log
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnResendFailed" style="display: none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Resend Failed Only
+            </button>
+          </div>
+          <div class="progress-log" id="campProgressLog"></div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════════
-         TAB 3: EMAIL MESSAGE CUSTOMIZER (Requested Feature)
+         SECTION 3: CODE POOLS (VOUCHERS & ACCESS CODES)
          ═══════════════════════════════════════════════════════ -->
-    <section class="tab-content" id="panelMessage">
+    <section class="tab-content" id="panelCodePools">
       <div class="card">
         <div class="card-header">
           <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            Customize Certificate Email Message
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            One-Time Code Pools
           </h2>
-          <p>Personalize the subject and body copy sent with the certificate PDF attachment.</p>
+          <p>Distribute unique access codes (e.g. Kiro licenses, cloud vouchers, event access pins) ensuring each recipient receives exactly one unique code.</p>
         </div>
 
-        <div class="form-group">
-          <label for="emailSubject">Email Subject</label>
-          <input type="text" id="emailSubject" value="🎓 Your AWS Student Builder Group Meetup Attendee Certificate — Congratulations!">
-        </div>
-
-        <div class="form-group">
-          <label for="emailMessage">Email Body Message</label>
-          <textarea id="emailMessage" rows="6" placeholder="Write your personalized email message here..."></textarea>
-          
-          <div class="tag-chips">
-            <span class="tag-label">Insert dynamic variable:</span>
-            <button type="button" class="tag-chip" data-tag="{name}">+ {name}</button>
-            <button type="button" class="tag-chip" data-tag="{university}">+ {university}</button>
-            <button type="button" class="tag-chip" data-tag="{group}">+ {group}</button>
+        <!-- Create Code Pool Form -->
+        <form id="createPoolForm" class="form" style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: 12px; border: 1px solid var(--border-subtle); margin-bottom: 24px;">
+          <h3 style="font-size: 15px; margin-bottom: 12px; color: var(--accent);">Create New Code Pool</h3>
+          <div class="form-group">
+            <label for="newPoolName">Pool Name *</label>
+            <input type="text" id="newPoolName" placeholder="e.g. Kiro Pro Access Codes - JIS Builders" required>
           </div>
+          <div class="form-group">
+            <label for="newPoolCodes">Codes (Paste one code per line — duplicates and whitespace are auto-cleaned) *</label>
+            <textarea id="newPoolCodes" rows="5" placeholder="KIRO-PRO-001&#10;KIRO-PRO-002&#10;KIRO-PRO-003..." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnCreatePool">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Create Code Pool
+            </button>
+          </div>
+        </form>
+
+        <!-- Active Pools List -->
+        <h3 style="font-size: 15px; margin-bottom: 12px;">Active Code Pools</h3>
+        <div id="codePoolsListContainer" class="pools-grid">
+          <p style="color: var(--text-muted); font-size: 14px;">Loading code pools...</p>
         </div>
 
-        <div class="form-actions">
-          <button type="button" class="btn btn-secondary" id="btnPreviewEmail">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            Preview Rendered Email
-          </button>
-          <button type="button" class="btn btn-ghost" id="btnResetMessage">
-            Reset to Default Message
-          </button>
+        <!-- Selected Pool Allocations & Audit Table -->
+        <div id="poolDetailsSection" class="pool-details-section hidden" style="margin-top: 28px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+            <h3 id="poolDetailsTitle" style="font-size: 16px;">Code Allocations</h3>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnToggleRevealCodes">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span id="revealBtnText">Reveal Codes</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportPoolCsv">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export Mappings (CSV)
+              </button>
+            </div>
+          </div>
+          <div id="poolMappingsTableContainer" class="table-responsive"></div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════════
-         TAB 4: SENT LOG
+         SECTION 4: LOGS & QUOTAS
          ═══════════════════════════════════════════════════════ -->
-    <section class="tab-content" id="panelLog">
+    <section class="tab-content" id="panelLogs">
       <div class="card">
-        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <!-- Daily Quota Meter Card -->
+        <div class="quota-meter-box">
+          <div class="quota-meter-header">
+            <div>
+              <h3>Daily Gmail SMTP Quota Meter</h3>
+              <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Personal Google accounts allow roughly 500 emails/day. Monitored in rolling 24 hours.</p>
+            </div>
+            <div class="quota-meter-count" id="quotaMeterCount">0 / 500</div>
+          </div>
+          <div class="quota-gauge-bg">
+            <div class="quota-gauge-fill" id="quotaGaugeFill" style="width: 0%"></div>
+          </div>
+          <div id="quotaWarning" class="result-box error hidden" style="margin-top: 10px;"></div>
+        </div>
+
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
           <div>
             <h2>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              Sent Certificate Log
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Dispatched Delivery Log
             </h2>
-            <p>Auditing record of sent certificates. Duplicates are automatically prevented.</p>
+            <p>Persistent audit trail. Duplicates per email are blocked.</p>
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="button" class="btn btn-ghost" id="btnRefreshLog">
@@ -310,12 +546,17 @@
           </div>
         </div>
 
+        <!-- Search Bar -->
+        <div style="margin: 14px 0;">
+          <input type="text" id="logSearchInput" placeholder="Search by recipient name or email..." class="setting-input" style="width: 100%; max-width: 360px;">
+        </div>
+
         <div id="logContainer">
           <div class="empty-state">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
             </svg>
-            <p>No certificates recorded yet</p>
+            <p>No records recorded yet</p>
           </div>
         </div>
       </div>
@@ -323,12 +564,12 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       MODAL: CERTIFICATE / EMAIL LIVE PREVIEW
+       MODAL: PREVIEW DIALOG (CERTIFICATES & EMAILS)
        ═══════════════════════════════════════════════════════ -->
   <div id="previewModal" class="modal-backdrop hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 id="modalTitle">Certificate Preview</h3>
+        <h3 id="modalTitle">Preview</h3>
         <button type="button" class="modal-close-btn" id="modalClose">&times;</button>
       </div>
       <div class="modal-body" id="modalBody">
