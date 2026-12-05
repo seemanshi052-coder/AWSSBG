@@ -117,7 +117,7 @@ tamzid@jis.edu,Tamzid Ali,Builders,Cloud`;
     roster.push({
       email: `student${i}@jis.edu`,
       name: `Student ${i}`,
-      university: 'JIS University',
+      university: 'Dronacharya College of Engineering',
       customData: {
         name: `Student ${i}`,
         team: `Team ${Math.ceil(i / 2)}`,

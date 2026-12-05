@@ -162,7 +162,7 @@ app.get(['/api/auth-check', '/auth-check'], requireAuth, (req, res) => {
 app.get(['/api/preview-pdf', '/preview-pdf'], requireAuth, async (req, res) => {
   try {
     const name = req.query.name || 'Sample Attendee';
-    const university = req.query.university || 'JIS University';
+    const university = req.query.university || 'Dronacharya College of Engineeringllege of Engineering';
     const variant = req.query.variant || 'purple';
 
     const pdfBuffer = await generateCertificatePDF({ name, university, variant });
@@ -180,7 +180,7 @@ app.get(['/api/preview-pdf', '/preview-pdf'], requireAuth, async (req, res) => {
 // Live Email Preview HTML
 app.post(['/api/preview-email', '/preview-email'], requireAuth, (req, res) => {
   try {
-    const { name = 'Sample Attendee', university = 'JIS University', message = '', variant = 'purple' } = req.body;
+    const { name = 'Sample Attendee', university = 'Dronacharya College of Engineering', message = '', variant = 'purple' } = req.body;
     const html = getEmailHTML({ name, university, message, variant, logoUrl: '/aws-sbg-logo.png' });
     res.type('html').send(html);
   } catch (err) {
@@ -191,7 +191,7 @@ app.post(['/api/preview-email', '/preview-email'], requireAuth, (req, res) => {
 // Send a single certificate
 app.post(['/api/send', '/send'], requireAuth, async (req, res) => {
   try {
-    const { name, email, university = 'JIS University', subject, message, variant = 'purple' } = req.body;
+    const { name, email, university = 'Dronacharya College of Engineering', subject, message, variant = 'purple' } = req.body;
     if (!name || !email) {
       return res.status(400).json({ error: 'Name and email are required.' });
     }
@@ -234,7 +234,7 @@ app.post(['/api/send-bulk', '/send-bulk'], requireAuth, upload.single('csv'), as
       return res.status(400).json({ error: 'No CSV file uploaded.' });
     }
 
-    const { university = 'JIS University', subject, message, variant = 'purple' } = req.body;
+    const { university = 'Dronacharya College of Engineering', subject, message, variant = 'purple' } = req.body;
     const csvContent = req.file.buffer.toString('utf-8');
 
     const records = parse(csvContent, {
@@ -659,7 +659,7 @@ app.get('/api/code-pools/:id/export-csv', requireAuth, async (req, res) => {
 // Download certificate PDF
 app.post(['/api/download', '/download'], requireAuth, async (req, res) => {
   try {
-    const { name, university = 'JIS University', variant = 'purple' } = req.body;
+    const { name, university = 'Dronacharya College of Engineering', variant = 'purple' } = req.body;
     if (!name) {
       return res.status(400).json({ error: 'Name is required.' });
     }

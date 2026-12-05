@@ -72,7 +72,7 @@ async function runCodeDistributionTests() {
   const roster26 = Array.from({ length: 26 }, (_, i) => ({
     email: `builder${i + 1}@jis.edu`,
     name: `Builder ${i + 1}`,
-    university: 'JIS University',
+    university: 'Dronacharya College of Engineering',
     customData: {}
   }));
   await storage.saveRecipients(campaign26.id, roster26);
@@ -104,7 +104,7 @@ async function runCodeDistributionTests() {
   const roster25 = Array.from({ length: 25 }, (_, i) => ({
     email: `student${i + 1}@jis.edu`,
     name: `Student ${i + 1}`,
-    university: 'JIS University',
+    university: 'Dronacharya College of Engineering',
     customData: {}
   }));
   await storage.saveRecipients(campaign25.id, roster25);

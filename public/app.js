@@ -1,5 +1,5 @@
 /**
- * AWS Student Builder Groups — JIS University
+ * AWS Student Builder Groups — Dronacharya College of Engineering
  * Bulk Mailer, Code Distribution & Certificate Dispatcher Client
  */
 
@@ -136,7 +136,7 @@ document.getElementById('optGreen')?.addEventListener('click', () => setVariant(
 
 function getUniversity() {
   const val = document.getElementById('globalUniversity')?.value.trim();
-  return val || 'JIS University';
+  return val || 'Dronacharya College of Engineering';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1087,7 +1087,7 @@ function renderFilteredLog() {
     <tr>
       <td><strong>${escapeHtml(item.name || '(Attendee)')}</strong></td>
       <td style="color: var(--text-secondary);">${escapeHtml(item.email)}</td>
-      <td>${escapeHtml(item.university || 'JIS University')}</td>
+      <td>${escapeHtml(item.university || 'Dronacharya College of Engineering')}</td>
       <td><span class="badge-${item.status === 'sent' ? 'success' : 'error'}">${escapeHtml(item.status)}</span></td>
       <td style="color: var(--text-muted); font-size: 12px; font-family: var(--font-mono);">${item.sentAt ? new Date(item.sentAt).toLocaleString() : '—'}</td>
     </tr>

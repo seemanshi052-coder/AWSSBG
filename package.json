@@ -1,7 +1,7 @@
 {
   "name": "awssbg-certificate-sender",
   "version": "1.0.0",
-  "description": "Certificate generator & emailer for AWS Student Builder Group at JIS University",
+  "description": "Certificate generator & emailer for AWS Student Builder Group at Dronacharya College of Engineering",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

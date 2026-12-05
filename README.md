@@ -1,7 +1,7 @@
 # 🎓 AWS Student Builder Group — Bulk Mailer & Code Distribution Tool
-**JIS University Chapter • AWS Student Builder Group**
+**Dronacharya College of Engineeringllege of Engineering Chapter • AWS Student Builder Group**
 
-A secure, high-volume bulk emailer, one-time code distributor (Kiro codes, vouchers, AWS credits), and official attendee certificate generator built for the **AWS Student Builder Group at JIS University**.
+A secure, high-volume bulk emailer, one-time code distributor (Kiro codes, vouchers, AWS credits), and official attendee certificate generator built for the **AWS Student Builder Group at Dronacharya College of Engineering**.
 
 Compatible with standalone Node.js and **Vercel Serverless** deployments with persistent storage powered by **Upstash Redis**.
 
@@ -158,5 +158,5 @@ Visit **http://localhost:3000** in your browser and enter your `ADMIN_PASSWORD` 
 
 ---
 
-**AWS Student Builder Group at JIS University** 🚀  
+**AWS Student Builder Group at Dronacharya College of Engineering** 🚀  
 Supported by [AWS Student Programs](https://aws.amazon.com/developer/community/students/)
